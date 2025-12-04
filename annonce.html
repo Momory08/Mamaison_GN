@@ -1,0 +1,223 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Annonces - MaMaison</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <style>
+    body {
+      background-color: #f8f9fa;
+    }
+    .navbar-brand {
+      font-weight: bold;
+      font-size: 1.5rem;
+    }
+    .card {
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+      border: none;
+      transition: transform 0.2s;
+    }
+    .card:hover {
+      transform: translateY(-5px);
+    }
+    .card-title {
+      color: #4e54c8;
+      font-weight: 600;
+    }
+    .img-thumbnail-custom {
+      height: 200px;
+      object-fit: cover;
+      border-radius: 8px;
+    }
+    .badge-custom {
+      position: absolute;
+      top: 10px;
+      right: 10px;
+      background: linear-gradient(135deg, #4e54c8, #8f94fb);
+    }
+    .section-title {
+      font-size: 2rem;
+      font-weight: 700;
+      color: #2c2f5a;
+      margin-bottom: 2rem;
+      text-align: center;
+    }
+  </style>
+</head>
+<body>
+  <!-- Barre de navigation -->
+  <nav class="navbar navbar-expand-lg navbar-dark bg-secondary shadow-sm">
+    <div class="container-fluid">
+      <a class="navbar-brand" href="/"><i class="fas fa-home me-2"></i>MaMaison</a>
+      <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+        <span class="navbar-toggler-icon"></span>
+      </button>
+      <div class="collapse navbar-collapse" id="navbarNav">
+        <ul class="navbar-nav ms-auto">
+          <li class="nav-item"><a class="nav-link" href="/">Accueil</a></li>
+          <li class="nav-item"><a class="nav-link active" href="/annonce.html">Annonces</a></li>
+          <li class="nav-item"><a class="nav-link" href="/login.html">Connexion</a></li>
+          <li class="nav-item"><a class="nav-link" href="/about.html">À propos</a></li>
+        </ul>
+      </div>
+    </div>
+  </nav>
+
+  <!-- Section principale -->
+  <main class="container py-5">
+    <h1 class="section-title">��� Toutes les Annonces</h1>
+    
+    <!-- Conteneur des annonces -->
+    <div id="annoncesContainer" class="row gy-4">
+      <!-- Les annonces seront chargées ici par JavaScript -->
+    </div>
+
+    <!-- Message si aucune annonce -->
+    <div id="emptyMessage" class="alert alert-info text-center" style="display: none;">
+      <i class="fas fa-inbox"></i>
+      <p class="mb-0 mt-2">Aucune annonce disponible pour le moment.</p>
+    </div>
+  </main>
+
+  <!-- Pied de page -->
+  <footer class="bg-secondary text-white pt-4 mt-5">
+    <div class="container">
+      <div class="row text-center text-md-start">
+        <div class="col-md-5 mb-3 mb-md-0">
+          <h5 class="fw-bold">MaMaison</h5>
+          <p>Votre plateforme de confiance pour la location, la vente et la colocation en Guinée.</p>
+        </div>
+        <div class="col-md-5 text-md-end">
+          <h6>Suivez-nous</h6>
+          <a href="#" class="text-white me-3"><i class="fas fa-facebook"></i></a>
+          <a href="#" class="text-white me-3"><i class="fas fa-twitter"></i></a>
+          <a href="#" class="text-white me-3"><i class="fas fa-instagram"></i></a>
+          <a href="#" class="text-white"><i class="fas fa-linkedin"></i></a>
+        </div>
+      </div>
+      <hr class="my-3 border-light">
+      <div class="text-center small">
+        <p class="mb-0">&copy; 2025 <strong>MaMaison</strong>. Tous droits réservés.</p>
+      </div>
+    </div>
+  </footer>
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+  <script src="/socket.io/socket.io.js"></script>
+  <script>
+    // Helper qui rend une carte d'annonce
+    function renderAnnonce(annonce) {
+      return `
+        <div class="col-lg-4 col-md-6">
+          <div class="card h-100">
+            ${annonce.images && annonce.images.length > 0 
+              ? `<img src="${annonce.images[0]}" class="card-img-top img-thumbnail-custom" alt="${annonce.titre}">` 
+              : `<div class="card-img-top img-thumbnail-custom bg-light d-flex align-items-center justify-content-center"><i class="fas fa-image fa-3x text-muted"></i></div>`
+            }
+            <span class="badge badge-custom text-white">${annonce.categorie || "Général"}</span>
+            <div class="card-body">
+              <h5 class="card-title">${annonce.titre}</h5>
+              <p class="card-text text-muted">${(annonce.description || "").substring(0, 80)}...</p>
+              <div class="mb-3">
+                <p class="mb-1"><strong>${annonce.prix ? annonce.prix.toLocaleString() : 0} GNF</strong></p>
+                <p class="mb-0 text-muted"><i class="fas fa-map-marker-alt"></i> ${annonce.localisation || ''}</p>
+              </div>
+              <hr>
+              <small class="d-block mb-3">
+                <strong>${annonce.auteur?.nom || "Inconnu"}</strong><br>
+                <i class="fas fa-envelope"></i> ${annonce.auteur?.email || "Non disponible"}
+              </small>
+              <a href="/details.html?id=${annonce._id}" class="btn btn-outline-success w-100">Voir les détails</a>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    // Charger les annonces et préparer le set d'IDs pour déduplication
+    function chargerAnnonces() {
+      fetch("/api/annonces")
+        .then(res => {
+          if (!res.ok) throw new Error("Erreur lors du chargement des annonces");
+          return res.json();
+        })
+        .then(annonces => {
+          const container = document.getElementById("annoncesContainer");
+          const emptyMessage = document.getElementById("emptyMessage");
+
+          if (!annonces || annonces.length === 0) {
+            emptyMessage.style.display = "block";
+            container.innerHTML = "";
+            // exposer un set vide
+            window.__annoncesKnownIds = new Set();
+            return;
+          }
+
+          // Construire knownIds à partir des annonces récupérées
+          const knownIds = new Set();
+          annonces.forEach(a => { if (a && a._id) knownIds.add(String(a._id)); });
+
+          // Si une annonce vient d'être créée depuis le formulaire, vérifier et la préfixer
+          const pending = localStorage.getItem('newAnnonce');
+          if (pending) {
+            try {
+              const newAnnonceObj = JSON.parse(pending);
+              const nid = newAnnonceObj && newAnnonceObj._id ? String(newAnnonceObj._id) : null;
+              if (nid && !knownIds.has(nid)) {
+                annonces.unshift(newAnnonceObj);
+                knownIds.add(nid);
+              }
+            } catch (e) {
+              console.warn('Erreur en lisant newAnnonce depuis localStorage', e);
+            }
+            localStorage.removeItem('newAnnonce');
+          }
+
+          emptyMessage.style.display = "none";
+          container.innerHTML = annonces.map(renderAnnonce).join("");
+
+          // Exposer knownIds globalement pour la logique realtime
+          window.__annoncesKnownIds = knownIds;
+        })
+        .catch(err => {
+          console.error("Erreur:", err);
+          document.getElementById("annoncesContainer").innerHTML = 
+            '<div class="col-12"><div class="alert alert-danger">Erreur lors du chargement des annonces</div></div>';
+        });
+    }
+
+    document.addEventListener("DOMContentLoaded", chargerAnnonces);
+
+    // Connexion Socket.IO pour recevoir les nouvelles annonces en temps réel
+    try {
+      const socket = io();
+      socket.on('newAnnonce', annonce => {
+        const container = document.getElementById("annoncesContainer");
+        const emptyMessage = document.getElementById("emptyMessage");
+        if (emptyMessage) emptyMessage.style.display = 'none';
+
+        // utiliser le set knownIds pour éviter les doublons
+        const known = window.__annoncesKnownIds || new Set();
+        const nid = annonce && annonce._id ? String(annonce._id) : null;
+        if (nid && known.has(nid)) return; // déjà présent
+
+        if (nid) known.add(nid);
+        if (container) container.insertAdjacentHTML('afterbegin', renderAnnonce(annonce));
+        window.__annoncesKnownIds = known;
+      });
+
+      socket.on('updateAnnonce', updated => {
+        // Pour simplicité, recharger la liste complète
+        chargerAnnonces();
+      });
+      socket.on('deleteAnnonce', payload => {
+        chargerAnnonces();
+      });
+    } catch (e) {
+      console.warn('Socket.IO non disponible', e);
+    }
+  </script>
+</body>
+</html>

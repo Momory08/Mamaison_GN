@@ -1,0 +1,211 @@
+<!DOCTYPE html>
+<html lang="fr">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>À propos | MaMaison</title>
+    <link href="https://cdn.jsdelivr.net/npm/tailwindcss@2.2.19/dist/tailwind.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="/css/styles.css">
+    <!-- AOS CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/aos@2.3.4/dist/aos.css" rel="stylesheet">
+
+    <!-- Swiper CSS -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/swiper@10/swiper-bundle.min.css" />
+
+</head>
+
+<body class="bg-gray-50 text-gray-800">
+
+        <!-- Barre de navigation (copiée depuis index.html) -->
+        <nav class="navbar navbar-expand-lg navbar-dark bg-secondary shadow-sm">
+            <div class="container-fluid">
+                <a class="navbar-brand" href="#"><i class="fas fa-home me-2"></i>MaMaison</a>
+                <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+                    <span class="navbar-toggler-icon"></span>
+                </button>
+                <div class="collapse navbar-collapse" id="navbarNav">
+                    <ul class="navbar-nav ms-auto">
+                        <li class="nav-item fw-bold"><a class="nav-link" href="/">Accueil</a></li>
+                        <li class="nav-item fw-bold"><a class="nav-link" href="annonce.html">Annonces</a></li>
+                        <li class="nav-item fw-bold"><a class="nav-link" href="login.html">Connexion</a></li>
+                        <li class="nav-item fw-bold"><a class="nav-link" href="about.html">À propos</a></li>
+                    </ul>
+                </div>
+            </div>
+                </nav>
+
+        <!-- Section principale (hero / carousel copié depuis index.html) -->
+        <header class="text-center">
+            <!-- Section principale avec images en arrière-plan -->
+            <header class="position-relative">
+                <!-- Carousel -->
+                <div id="carouselExample" class="carousel slide" data-bs-ride="carousel">
+                    <div class="carousel-inner">
+                        <div class="carousel-item active">
+                            <img src="img/WhatsApp Image 2025-07-28 à 11.58.35_84914cae.jpg" class="d-block w-100" style="height: 70vh; object-fit: cover;" alt="Image 1">
+                        </div>
+                        <div class="carousel-item">
+                            <img src="img/carrousel 2.jpg" class="d-block w-100" style="height: 70vh; object-fit: cover;" alt="Image 2">
+                        </div>
+                        <div class="carousel-item">
+                            <img src="img/carrousel 3.jpg" class="d-block w-100" style="height: 70vh; object-fit: cover;" alt="Image 3">
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Texte superposé -->
+                <div class="position-absolute top-50 start-50 translate-middle text-white text-center p-5" style="z-index: 10;">
+                    <h1 class="display-4 fw-bold">Trouvez votre logement idéal</h1>
+                    <p class="lead">Recherchez, consultez et publiez des annonces en quelques clics.</p>
+                    <a href="recherche.html" class="btn btn-light btn-lg shadow-sm mt-3">
+                        <i class="fas fa-search-location me-2"></i>Commencer la recherche
+                    </a>
+                </div>
+
+                <!-- Superposition sombre -->
+                <div class="position-absolute top-0 start-0 w-100 h-100" style="background-color: rgba(0, 0, 0, 0.5); z-index: 5;"></div>
+            </header>
+            <h1 class="display-4">Bienvenue sur MaMaison</h1>
+            <p class="lead">Votre plateforme de recherche immobilière en Guinée</p>
+        </header>
+
+        <!-- MAIN CONTENT -->
+    <main class="py-12 px-4 md:px-8 max-w-6xl mx-auto">
+        <div class="text-center mb-12">
+            <h2 class="text-4xl font-bold mb-4 text-blue-700">À propos de MaMaison</h2>
+            <p class="text-lg text-gray-600">Un site innovant pour trouver ou publier des logements en toute confiance.
+            </p>
+        </div>
+
+        <div class="grid md:grid-cols-2 gap-10 items-center">
+            <!-- Texte -->
+            <div>
+                <h3 class="text-2xl font-semibold text-blue-600 mb-4">Pourquoi MaMaison ?</h3>
+                <p class="text-gray-700 mb-4">
+                    MaMaison est une plateforme dédiée à la location, la vente et la colocation de logements en Guinée.
+                    Que vous soyez particulier ou professionnel, notre objectif est de simplifier votre expérience
+                    immobilière.
+                </p>
+                <p class="text-gray-700 mb-4">
+                    Grâce à une interface intuitive, un moteur de recherche puissant et des outils de géolocalisation,
+                    nous vous aidons à trouver rapidement le bien qui correspond à vos besoins.
+                </p>
+                <p class="text-gray-700">
+                    Nous croyons à la transparence, la simplicité et la modernité dans le domaine immobilier.
+                </p>
+            </div>
+
+            <!-- Image -->
+            <!-- <div>
+                <img src="https://images.unsplash.com/photo-1599423300746-b62533397364?auto=format&fit=crop&w=800&q=80"
+                    alt="Présentation MaMaison" class="rounded-2xl shadow-lg w-full">
+            </div> -->
+
+            <!-- Slider Swiper -->
+            <div class="swiper mySwiper w-full rounded-2xl overflow-hidden shadow-lg" data-aos="fade-left">
+                <div class="swiper-wrapper">
+                    <!-- Slide 1 -->
+                    <div class="swiper-slide">
+                        <img src="https://images.unsplash.com/photo-1599423300746-b62533397364?auto=format&fit=crop&w=800&q=80"
+                            alt="Appartement moderne" class="w-full h-64 md:h-96 object-cover">
+                    </div>
+                    <!-- Slide 2 -->
+                    <div class="swiper-slide">
+                        <img src="https://images.unsplash.com/photo-1600585154340-be6161a56a0c?auto=format&fit=crop&w=800&q=80"
+                            alt="Maison familiale" class="w-full h-64 md:h-96 object-cover">
+                    </div>
+                    <!-- Slide 3 -->
+                    <div class="swiper-slide">
+                        <img src="https://images.unsplash.com/photo-1588854337114-725a6c91c5b8?auto=format&fit=crop&w=800&q=80"
+                            alt="Vue panoramique" class="w-full h-64 md:h-96 object-cover">
+                    </div>
+                </div>
+
+                <!-- Pagination -->
+                <div class="swiper-pagination"></div>
+            </div>
+
+        </div>
+
+        <!-- Valeurs -->
+        <section class="mt-16">
+            <h3 class="text-2xl font-bold text-center text-blue-600 mb-8">Nos valeurs</h3>
+            <div class="grid md:grid-cols-3 gap-8 text-center">
+                <div class="bg-white shadow p-6 rounded-xl">
+                    <h4 class="text-xl font-semibold text-blue-700 mb-2">Confiance</h4>
+                    <p class="text-gray-600">Des annonces vérifiées pour une expérience fiable.</p>
+                    <div class="bg-white shadow p-6 rounded-xl transform transition duration-300 hover:scale-105">
+                        <p class="text-gray-600">Nous vérifions chaque annonce pour garantir son authenticité.</p>
+                    </div>
+
+                </div>
+                <div class="bg-white shadow p-6 rounded-xl">
+                    <h4 class="text-xl font-semibold text-blue-700 mb-2">Accessibilité</h4>
+                    <p class="text-gray-600">Une interface simple, pour tous les utilisateurs.</p>
+                    <div class="bg-white shadow p-6 rounded-xl transform transition duration-300 hover:scale-105">
+                        <p class="text-gray-600">Nous nous engageons à rendre notre plateforme accessible à tous, y
+                            compris aux personnes en situation de handicap.</p>
+                    </div>
+
+                </div>
+                <div class="bg-white shadow p-6 rounded-xl">
+                    <h4 class="text-xl font-semibold text-blue-700 mb-2">Innovation</h4>
+                    <p class="text-gray-600">Des outils modernes pour faciliter la recherche de logement.</p>
+                </div>
+                <div class="bg-white shadow p-6 rounded-xl transform transition duration-300 hover:scale-105">
+
+                </div>
+            </div>
+
+
+            <div data-aos="fade-left">
+                <img src="https://images.unsplash.com/photo-1600585154340-be6161a56a0c?auto=format&fit=crop&w=800&q=80" alt="Présentation" class="rounded-2xl shadow-lg w-full">
+            </div>
+
+            <div data-aos="fade-up" class="grid md:grid-cols-3 gap-8 text-center mt-10">
+                <!-- valeurs -->
+            </div>
+
+        </section>
+    </main>
+
+    <!-- FOOTER -->
+    <footer class="bg-white border-t mt-12">
+        <div class="max-w-7xl mx-auto px-4 py-6 text-center text-gray-500 text-sm">
+            © 2025 MaMaison. Tous droits réservés.
+        </div>
+    </footer>
+
+    <!-- AOS JS -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/aos@2.3.4/dist/aos.js"></script>
+    <script>
+        AOS.init({
+            duration: 1000, // durée des animations en ms
+            once: true      // animation une seule fois
+        });
+    </script>
+
+
+    <!-- Swiper JS -->
+    <script src="https://cdn.jsdelivr.net/npm/swiper@10/swiper-bundle.min.js"></script>
+    <script>
+        const swiper = new Swiper('.mySwiper', {
+            loop: true,
+            autoplay: {
+                delay: 4000,
+            },
+            effect: 'fade',
+            pagination: {
+                el: '.swiper-pagination',
+                clickable: true,
+            }
+        });
+    </script>
+
+</body>
+
+</html>

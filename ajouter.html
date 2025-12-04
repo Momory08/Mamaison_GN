@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Nouvelle Annonce - MaMaison</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet" />
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.5/font/bootstrap-icons.css" rel="stylesheet">
+  <style>
+    body {
+      background: linear-gradient(to bottom right, #f8f9fa, #e9ecef);
+    }
+    #map {
+      height: 300px;
+      margin-bottom: 1rem;
+      border-radius: 10px;
+      overflow: hidden;
+    }
+    .preview-img {
+      height: 80px;
+      margin-right: 10px;
+      object-fit: cover;
+      border-radius: 6px;
+      transition: transform 0.3s;
+    }
+    .preview-img:hover {
+      transform: scale(1.05);
+    }
+    .card {
+      border: none;
+      border-radius: 1rem;
+      box-shadow: 0 0 20px rgba(0,0,0,0.1);
+    }
+    .form-label i {
+      margin-right: 5px;
+      color: #198754;
+    }
+  </style>
+</head>
+<body>
+  <div class="container py-5">
+    <div class="text-center mb-4">
+      <h2 class="fw-bold"><i class="bi bi-pencil-square text-success"></i> <span class="badge bg-success text-light fs-6">Nouvelle Annonce</span></h2>
+    </div>
+
+    <div class="card p-4 bg-white">
+      <form id="annonceForm" enctype="multipart/form-data">
+        <div class="mb-3">
+          <label class="form-label"><i class="bi bi-type"></i> Titre</label>
+          <input type="text" class="form-control" name="titre" required>
+        </div>
+        <div class="mb-3">
+          <label class="form-label"><i class="bi bi-card-text"></i> Description</label>
+          <textarea class="form-control" name="description" rows="3" required></textarea>
+        </div>
+        <div class="mb-3">
+          <label class="form-label"><i class="bi bi-cash-coin"></i> Prix (GNF)</label>
+          <input type="number" class="form-control" name="prix" required>
+        </div>
+        <div class="mb-3">
+          <label class="form-label"><i class="bi bi-geo-alt-fill"></i> Localisation</label>
+          <input type="text" class="form-control" name="localisation" required>
+        </div>
+        <div class="mb-3">
+          <label class="form-label"><i class="bi bi-tags"></i> Catégorie</label>
+          <select class="form-select" name="categorie" required>
+            <option value="">-- Choisir --</option>
+            <option value="location">Location</option>
+            <option value="colocation">Colocation</option>
+            <option value="vente">Vente</option>
+          </select>
+        </div>
+        <div class="mb-3">
+          <label class="form-label"><i class="bi bi-pin-map"></i> Coordonnées GPS</label>
+          <input type="text" class="form-control" id="coordonnees" name="coordonnees" placeholder="9.1234,-13.4567" required>
+          <small class="form-text text-muted">Clique sur la carte pour remplir automatiquement</small>
+        </div>
+        <div id="map" class="mb-3"></div>
+        <div class="mb-3">
+          <label class="form-label"><i class="bi bi-images"></i> Photos (max 5)</label>
+          <input type="file" class="form-control" id="photos" name="photos" multiple accept="image/*">
+          <div id="preview" class="d-flex mt-2 flex-wrap"></div>
+        </div>
+        <button type="submit" class="btn btn-success w-100 fw-bold">
+          <i class="bi bi-save2-fill me-2"></i>Sauvegarder l'annonce
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  <script>
+    const token = localStorage.getItem("token");
+    if (!token) window.location.href = "/login.html";
+
+    const urlParams = new URLSearchParams(window.location.search);
+    const annonceId = urlParams.get("id");
+    const form = document.getElementById("annonceForm");
+    let marker;
+
+    const map = L.map("map").setView([9.6, -13.6], 7);
+    L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
+      attribution: "© OpenStreetMap"
+    }).addTo(map);
+
+    map.on("click", function (e) {
+      const { lat, lng } = e.latlng;
+      const coord = `${lat.toFixed(6)},${lng.toFixed(6)}`;
+      document.getElementById("coordonnees").value = coord;
+
+      if (marker) map.removeLayer(marker);
+      marker = L.marker([lat, lng]).addTo(map);
+    });
+
+    function isValidCoord(coord) {
+      return /^-?\d+(\.\d+)?,-?\d+(\.\d+)?$/.test(coord.trim());
+    }
+
+    document.getElementById("photos").addEventListener("change", (e) => {
+      const preview = document.getElementById("preview");
+      preview.innerHTML = "";
+      Array.from(e.target.files).forEach(file => {
+        const reader = new FileReader();
+        reader.onload = () => {
+          const img = document.createElement("img");
+          img.src = reader.result;
+          img.classList.add("preview-img", "me-2", "mb-2");
+          preview.appendChild(img);
+        };
+        reader.readAsDataURL(file);
+      });
+    });
+
+    if (annonceId) {
+      document.querySelector(".badge").textContent = "✏️ Modifier l'annonce";
+      fetch(`/api/annonces/${annonceId}`, {
+        headers: { "Authorization": `Bearer ${token}` }
+      })
+      .then(res => res.json())
+      .then(data => {
+        if (!data) return;
+        form.titre.value = data.titre;
+        form.description.value = data.description;
+        form.prix.value = data.prix;
+        form.localisation.value = data.localisation;
+        form.categorie.value = data.categorie;
+        form.coordonnees.value = data.coordonnees;
+
+        const [lat, lng] = data.coordonnees.split(',').map(Number);
+        marker = L.marker([lat, lng]).addTo(map);
+        map.setView([lat, lng], 12);
+      });
+    }
+
+    form.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const coord = document.getElementById("coordonnees").value;
+      if (!isValidCoord(coord)) return alert("❌ Coordonnées GPS invalides.");
+
+      const formData = new FormData(form);
+      const url = annonceId ? `/api/annonces/${annonceId}` : "/api/annonces";
+      const method = annonceId ? "PUT" : "POST";
+
+      const res = await fetch(url, {
+        method,
+        headers: { Authorization: `Bearer ${token}` },
+        body: formData
+      });
+
+      const result = await res.json();
+      if (res.ok) {
+        alert(annonceId ? "✅ Annonce modifiée !" : "✅ Annonce créée !");
+        // Le serveur renvoie maintenant l'objet complet de l'annonce créée.
+        // On le stocke temporairement pour que la page annonce puisse l'afficher
+        // immédiatement après la redirection.
+        try {
+          localStorage.setItem('newAnnonce', JSON.stringify(result));
+        } catch (e) {
+          console.warn('Impossible de stocker newAnnonce dans localStorage', e);
+        }
+
+        // Redirection vers la page des annonces pour affichage
+        window.location.href = "/annonce.html";
+      } else {
+        alert(result.message || "❌ Erreur lors de l'enregistrement.");
+      }
+    });
+  </script>
+</body>
+</html>

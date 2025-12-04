@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Recherche Annonces - MaMaison</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <style>
+    body {
+      background-image: url('/img/recherche-img.jpg');
+      background-size: cover;
+      background-position: center;
+      background-attachment: fixed;
+      position: relative;
+      min-height: 100vh;
+      color: #fff;
+    }
+
+    /* Overlay sombre */
+    body::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.6);
+      z-index: 0;
+    }
+
+    .container {
+      position: relative;
+      z-index: 1;
+      max-width: 1200px;
+    }
+
+    .header {
+      text-align: center;
+      margin-bottom: 40px;
+      text-shadow: 1px 1px 6px rgba(0, 0, 0, 0.7);
+    }
+
+    .form-control,
+    .form-select {
+      border-radius: 30px;
+      padding: 10px 20px;
+      background-color: rgba(255, 255, 255, 0.9);
+    }
+
+    .btn-primary {
+      border-radius: 30px;
+      font-weight: bold;
+      background-color: #007bff;
+      border: none;
+    }
+
+    .btn-primary:hover {
+      background-color: #0056b3;
+    }
+
+    .card {
+      border: none;
+      border-radius: 15px;
+      overflow: hidden;
+      background: rgba(255, 255, 255, 0.95);
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
+      transition: transform 0.3s ease, box-shadow 0.3s ease;
+    }
+
+    .card:hover {
+      transform: translateY(-5px);
+      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.3);
+    }
+
+    .card-title {
+      font-weight: 600;
+      color: #333;
+    }
+
+    .card-text {
+      color: #666;
+    }
+
+    .btn-outline-primary {
+      border-radius: 30px;
+    }
+
+    @media (max-width: 768px) {
+      .header h2 {
+        font-size: 2rem;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="container py-5">
+    <div class="header">
+      <h2 class="display-4 fw-bold">Trouvez votre logement idéal</h2>
+      <p class="lead">Recherchez des maisons, appartements ou studios en fonction de vos critères.</p>
+    </div>
+
+    <form id="searchForm" class="row g-3 mb-5">
+      <div class="col-md-3">
+        <input type="text" class="form-control" id="localisation" placeholder="Localisation">
+      </div>
+      <div class="col-md-3">
+        <select class="form-select" id="type">
+          <option value="">Type de bien</option>
+          <option value="Appartement">Appartement</option>
+          <option value="Maison">Maison</option>
+          <option value="Studio">Studio</option>
+        </select>
+      </div>
+      <div class="col-md-2">
+        <input type="number" class="form-control" id="prixMax" placeholder="Prix max (GNF)">
+      </div>
+      <div class="col-md-2">
+        <input type="number" class="form-control" id="surfaceMin" placeholder="Surface min (m²)">
+      </div>
+      <div class="col-md-2">
+        <button type="submit" class="btn btn-primary w-100">
+          <i class="fas fa-search-location me-2"></i>Rechercher
+        </button>
+      </div>
+    </form>
+
+    <div id="resultats" class="row row-cols-1 row-cols-sm-2 row-cols-md-3 g-4"></div>
+  </div>
+
+  <script>
+    document.getElementById('searchForm').addEventListener('submit', async function (e) {
+      e.preventDefault();
+      const localisation = document.getElementById('localisation').value;
+      const type = document.getElementById('type').value;
+      const prixMax = document.getElementById('prixMax').value;
+      const surfaceMin = document.getElementById('surfaceMin').value;
+
+      const params = new URLSearchParams({ localisation, type, prixMax, surfaceMin });
+
+      const res = await fetch(`/api/annonces?${params.toString()}`);
+      const annonces = await res.json();
+
+      const resultats = document.getElementById('resultats');
+      resultats.innerHTML = '';
+
+      annonces.forEach(a => {
+        const div = document.createElement('div');
+        div.className = 'col mb-4';
+        div.innerHTML = `
+          <div class="card">
+            <img src="${a.photo || '/images/default.jpg'}" class="card-img-top" alt="photo">
+            <div class="card-body">
+              <h5 class="card-title">${a.titre}</h5>
+              <p class="card-text">${a.prix} GNF - ${a.localisation}</p>
+              <a href="/annonce/${a._id}" class="btn btn-sm btn-outline-primary">Détails</a>
+            </div>
+          </div>
+        `;
+        resultats.appendChild(div);
+      });
+    });
+  </script>
+</body>
+</html>

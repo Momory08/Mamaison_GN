@@ -1,0 +1,136 @@
+<!-- Mon espace personnel avec profil, modification, annonces et messages -->
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Mon espace - MaMaison</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet" />
+</head>
+<body class="bg-light">
+  <div class="container py-5">
+    <h2 class="mb-4">👤 Mon Profil</h2>
+    <div id="profil" class="mb-3"></div>
+    <form id="formModifierProfil" class="mb-4">
+      <div class="mb-3">
+        <label for="nom" class="form-label">Nom</label>
+        <input type="text" id="nom" name="nom" class="form-control" required />
+      </div>
+      <div class="mb-3">
+        <label for="email" class="form-label">Email</label>
+        <input type="email" id="email" name="email" class="form-control" required />
+      </div>
+      <button type="submit" class="btn btn-primary">💾 Mettre à jour</button>
+    </form>
+
+    <h3 class="mb-3">📌 Mes Annonces</h3>
+    <div id="mesAnnonces" class="mb-5"></div>
+
+    <h3 class="mb-3">💬 Mes Messages</h3>
+    <div class="d-flex justify-content-between mb-2">
+      <select id="filtreMessages" class="form-select w-auto">
+        <option value="">Tous les messages</option>
+        <option value="parAnnonce">Par Annonce</option>
+        <option value="parUtilisateur">Par Utilisateur</option>
+      </select>
+    </div>
+    <div id="mesMessages"></div>
+
+    <button id="logoutBtn" class="btn btn-danger mt-4">🚪 Se déconnecter</button>
+  </div>
+
+  <script>
+    const token = localStorage.getItem("token");
+    if (!token) window.location.href = "/login.html";
+
+    let userId;
+    let messages = [];
+
+    // Afficher les infos utilisateur
+    fetch("/api/private/profil", {
+      headers: { "Authorization": `Bearer ${token}` }
+    })
+    .then(res => res.json())
+    .then(data => {
+      if (data.utilisateur) {
+        const user = data.utilisateur;
+        userId = user._id;
+        document.getElementById("profil").innerHTML = `
+          <p><strong>Nom :</strong> ${user.nom}</p>
+          <p><strong>Email :</strong> ${user.email}</p>`;
+        document.getElementById("nom").value = user.nom;
+        document.getElementById("email").value = user.email;
+      }
+    });
+
+    // Soumission modification profil
+    document.getElementById("formModifierProfil").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const nom = document.getElementById("nom").value;
+      const email = document.getElementById("email").value;
+      const res = await fetch(`/api/users/${userId}`, {
+        method: "PUT",
+        headers: {
+          "Content-Type": "application/json",
+          "Authorization": `Bearer ${token}`
+        },
+        body: JSON.stringify({ nom, email })
+      });
+      if (res.ok) {
+        alert("✅ Profil mis à jour !");
+        window.location.reload();
+      }
+    });
+
+    // Mes annonces
+    fetch("/api/annonces/mes", {
+      headers: { "Authorization": `Bearer ${token}` }
+    })
+    .then(res => res.json())
+    .then(data => {
+      const container = document.getElementById("mesAnnonces");
+      container.innerHTML = data.map(a => `
+        <div class="border rounded p-3 mb-2">
+          <h5>${a.titre}</h5>
+          <p>${a.localisation} - ${a.prix} GNF</p>
+        </div>`).join("");
+    });
+
+    // Charger tous les messages initiaux
+    function afficherMessages(filtre = "") {
+      let messagesFiltres = [...messages];
+      if (filtre === "parAnnonce") {
+        messagesFiltres.sort((a, b) => a.annonceTitre.localeCompare(b.annonceTitre));
+      } else if (filtre === "parUtilisateur") {
+        messagesFiltres.sort((a, b) => a.expediteur.localeCompare(b.expediteur));
+      }
+      const container = document.getElementById("mesMessages");
+      container.innerHTML = messagesFiltres.map(m => `
+        <div class="border rounded p-3 mb-2">
+          <p><strong>Annonce :</strong> ${m.annonceTitre || 'N/A'}</p>
+          <p><strong>De :</strong> ${m.expediteur}</p>
+          <p>${m.texte}</p>
+        </div>`).join("");
+    }
+
+    fetch("/api/messages/mes", {
+      headers: { "Authorization": `Bearer ${token}` }
+    })
+    .then(res => res.json())
+    .then(data => {
+      messages = data;
+      afficherMessages();
+    });
+
+    document.getElementById("filtreMessages").addEventListener("change", (e) => {
+      afficherMessages(e.target.value);
+    });
+
+    // Déconnexion
+    document.getElementById("logoutBtn").addEventListener("click", () => {
+      localStorage.removeItem("token");
+      window.location.href = "/login.html";
+    });
+  </script>
+</body>
+</html>
